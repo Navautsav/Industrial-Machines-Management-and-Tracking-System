@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Maintenance</title>
+    <style>
+        /* Reset defaults */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Body styling */
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #bfd8df, #99adcc);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Navbar styling */
+        .navbar {
+            background-color: #004080;
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .navbar a {
+            color: #fff;
+            padding: 12px 20px;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-right: 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .navbar a:hover {
+            background-color: #ffd700;
+            color: #004080;
+        }
+
+        .navbar a.active {
+            background-color: #ffd700;
+            color: #004080;
+            font-weight: bold;
+        }
+
+        /* Container for form */
+        .container {
+            width: 850px;
+            margin: 80px auto 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        input, select, textarea, button {
+            padding: 10px;
+            margin-bottom: 12px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            padding: 10px;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        .add-expense-btn, .delete-btn {
+            display: inline-block;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .add-expense-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .add-expense-btn:hover {
+            background: #218838;
+        }
+
+        .delete-btn {
+            background-color: red;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background-color: darkred;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <a href="/" >Home</a>
+        <a href="/machines">Machines</a>
+        <a href="/employees">Employees</a>
+        <a href="/workorders">Work Orders</a>
+        <a href="/maintenance" class="active">Maintenance</a>
+    </div>
+
+    <!-- Edit Maintenance Form -->
+    <div class="container">
+        <h1>Edit Maintenance Schedule</h1>
+        <form action="/edit_maintenance/{{ maintenance[0] }}" method="POST">
+            <label for="machine_id">Machine:</label>
+            <select name="machine_id" id="machine_id" required>
+                <!-- Add the current machine as the first option -->
+                <option value="{{ maintenance[1] }}" selected>
+                    Current Machine
+                </option>
+            
+                <!-- Add remaining machines -->
+                {% for machine in machines %}
+                    {% if machine[0] != maintenance[1] %} <!-- Exclude the current machine -->
+                        <option value="{{ machine[0] }}">
+                            {{ machine[1] }}
+                        </option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+            
+            
+            
+
+            <label for="scheduled_date">Scheduled Date:</label>
+            <input type="date" name="scheduled_date" id="scheduled_date" value="{{ maintenance[2] }}" required>
+
+            <label for="maintenance_type">Maintenance Type:</label>
+            <input type="text" name="maintenance_type" id="maintenance_type" value="{{ maintenance[3] }}" required>
+
+            <label for="status">Status:</label>
+            <input type="text" name="status" id="status" value="Scheduled" readonly>
+
+            <h3>Past Expenses</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Expense Name</th>
+                        <th>Cost</th>
+                        <th>Notes</th>
+                        <th>Delete</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td><input type="text" name="expense_name[]" value="{{ expense[1] }}" required></td>
+                        <td><input type="number" name="expense_cost[]" value="{{ expense[2] }}" required></td>
+                        <td>
+                            <input type="text" name="expense_notes[]" value="{{ expense[3] }}">
+                            <input type="hidden" name="expense_id[]" value="{{ expense[0] }}">
+                        </td>
+                        <td>
+                            <input type="checkbox" name="delete_expense[]" value="{{ expense[0] }}">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <h3>Add New Expenses</h3>
+            <div id="new-expenses">
+                <div>
+                    <input type="text" name="new_expense_name[]" placeholder="Expense Name">
+                    <input type="number" name="new_expense_cost[]" placeholder="Cost">
+                    <input type="text" name="new_expense_notes[]" placeholder="Notes">
+                    <button type="button" class="delete-btn" onclick="removeExpense(this)">Delete</button>
+                </div>
+            </div>
+            <button type="button" class="add-expense-btn" onclick="addExpense()">Add Another Expense</button>
+
+            <button type="submit">Update Maintenance</button>
+        </form>
+    </div>
+
+    <script>
+        // Add a new expense row
+        function addExpense() {
+            const newExpenseDiv = document.createElement('div');
+            newExpenseDiv.innerHTML = `
+                <input type="text" name="new_expense_name[]" placeholder="Expense Name">
+                <input type="number" name="new_expense_cost[]" placeholder="Cost">
+                <input type="text" name="new_expense_notes[]" placeholder="Notes">
+                <button type="button" class="delete-btn" onclick="removeExpense(this)">Delete</button>
+            `;
+            document.getElementById('new-expenses').appendChild(newExpenseDiv);
+        }
+
+        // Remove an expense row
+        function removeExpense(button) {
+            button.parentElement.remove();
+        }
+    </script>
+
+</body>
+</html>

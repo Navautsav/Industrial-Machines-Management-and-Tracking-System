@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance Management</title>
+    <style>
+        /* Reset defaults */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Body styling */
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #bfd8df, #99adcc);
+        }
+
+        /* Navbar styling */
+        .navbar {
+            background-color: #004080;
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .navbar a {
+            color: #fff;
+            padding: 12px 20px;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-right: 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .navbar a:hover {
+            background-color: #ffd700;
+            color: #004080;
+        }
+
+        .navbar a.active {
+            background-color: #ffd700;
+            color: #004080;
+            font-weight: bold;
+        }
+
+        /* Table Styling */
+        .table-container {
+            width: 95%;
+            margin: 80px auto 20px auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .add-maintenance-btn {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .add-maintenance-btn:hover {
+            background-color: #218838;
+            transform: translateY(-3px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #004080;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        td {
+            background-color: white;
+        }
+
+        td a {
+            padding: 8px 15px;
+            margin-right: 10px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .action-btn.edit {
+            background-color: #3498db;
+        }
+
+        .action-btn.edit:hover {
+            background-color: #2980b9;
+            transform: translateY(-3px);
+        }
+
+    .action-btn.done {
+    background-color: #28a745; /* Green color */
+    border: none;
+    color: white;
+    padding: 8px 15px;
+    margin-right: 10px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 1rem;
+    border-radius: 5px;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+    cursor: pointer;
+}
+
+.action-btn.done:hover {
+    background-color: #218838; /* Darker green on hover */
+    transform: translateY(-3px); /* Slight lift effect */
+}
+.action-btn.repo {
+    background-color: #b8da25; /* Green color */
+    border: none;
+    color: white;
+    padding: 8px 15px;
+    margin-right: 10px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 1rem;
+    border-radius: 5px;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+    cursor: pointer;
+}
+
+.action-btn.repo:hover {
+    background-color: #93ad1c; /* Darker green on hover */
+    transform: translateY(-3px); /* Slight lift effect */
+}
+
+
+        .action-btn.delete {
+            background-color: #e74c3c;
+        }
+
+        .action-btn.delete:hover {
+            background-color: #c0392b;
+            transform: translateY(-3px);
+        }
+        .flashes {
+            list-style-type: none;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+        .flashes li {
+            
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        .alert-success {
+            background-color: #76f0a9;
+            color: white;
+            color: rgb(0, 0, 0);
+        }
+        .alert-error {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .alert-info {
+            background-color: #189599; /* Light blue for logout message */
+            color: white;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+    </style>
+    <script>
+        // Automatically hide flash messages after 3 seconds
+        window.onload = function() {
+            setTimeout(function() {
+                const flashMessages = document.querySelectorAll('.flashes li');
+                flashMessages.forEach(message => {
+                    message.style.transition = "opacity 0.5s ease-out";
+                    message.style.opacity = 0;
+                    setTimeout(() => message.remove(), 500);
+                });
+            }, 3000);
+        };
+    </script>
+
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <a href="/">Home</a>
+        <a href="/machines">Machines</a>
+        <a href="/employees">Employees</a>
+        <a href="/workorders">Work Orders</a>
+        <a href="/maintenance" class="active">Maintenance</a>
+    </div>
+
+    <!-- Add New Maintenance Button -->
+    <div class="table-container">
+        <a href="/add_maintenance" class="add-maintenance-btn">Add New Maintenance</a>
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul class="flashes">
+                {% for category, message in messages %}
+                    <li class="alert alert-{{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% endwith %}
+
+
+        <!-- Maintenance Table -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Schedule ID</th>
+                    <th>Machine Name</th>
+                    <th>Scheduled Date</th>
+                    <th>Maintenance Type</th>
+                    <th>Cost</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for maintenance in maintenances %}
+                    <tr>
+                        <td>{{ maintenance[0] }}</td>
+                        <td>{{ maintenance[1] }}</td>
+                        <td>{{ maintenance[2] }}</td>
+                        <td>{{ maintenance[3] }}</td>
+                        <td>{{ maintenance[4] }}</td>
+                        <td>{{ maintenance[5] }}</td>
+                        <td>
+                            {% if maintenance[5] == 'Scheduled' %}
+                                <a href="/edit_maintenance/{{ maintenance[0] }}" class="action-btn edit">Edit</a>
+                                <form action="/mark_done/{{ maintenance[0] }}" method="POST" style="display:inline;">
+                                    <button type="submit" class="action-btn done">Done</button>
+                                </form>
+                                <a href="/delete_maintenance/{{ maintenance[0] }}" class="action-btn delete">Delete</a>
+                            {% elif maintenance[5] == 'Completed' %}
+                                <a href="/report/{{ maintenance[0] }}" class="action-btn repo">Report</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>
